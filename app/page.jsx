@@ -20,6 +20,17 @@ const projects = [
     detailsEn: ['A 24/7 automated AI radio system.', 'It turns threads, news, and synthesized voices into continuous programming.'],
   },
   {
+    id: 'kenmo-lounge',
+    title: 'ケンモラウンジ',
+    short: 'Community Lounge',
+    meta: 'Web Community',
+    accent: 'rain',
+    tags: ['Community', 'Web'],
+    links: [['Official', 'https://kenmofm.org/lounge']],
+    details: ['ケンモFMのコミュニティラウンジ。', 'みんなで過ごせるWeb空間。'],
+    detailsEn: ['A community lounge for Kenmo FM.', 'A shared web space to spend time together.'],
+  },
+  {
     id: 'log-cockpit',
     title: 'Server Log Cockpit',
     short: 'Log UI',
@@ -51,17 +62,6 @@ const projects = [
     links: [],
     details: ['非同期のWebサービス探索。', '証明書、ヘッダー、スクリーンショットを収集。'],
     detailsEn: ['An async scanner for discovering web services.', 'It collects certificates, headers, titles, and screenshots.'],
-  },
-  {
-    id: 'timer',
-    title: '石油備蓄枯渇タイマー',
-    short: 'Countdown',
-    meta: 'Next.js / Flask',
-    accent: 'tide',
-    tags: ['Next.js', 'Flask', 'Python', 'RSS', 'FRED API'],
-    links: [['Live', 'https://kenmofm.org/timer/']],
-    details: ['備蓄残日数のカウントダウン。', 'シナリオ別に状態を表示。'],
-    detailsEn: ['A countdown dashboard for oil reserve scenarios.', 'It compares remaining time across multiple assumptions.'],
   },
 ];
 
