@@ -1,177 +1,144 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-
-const fullTurn = Math.PI * 2;
-const particles = Array.from({ length: 62 }, (_, index) => ({
-  angle: (index * 2.39996) % fullTurn,
-  radius: 0.27 + ((index * 37) % 83) / 320,
-  speed: 0.067 + (index % 8) * 0.015,
-  size: index % 9 === 0 ? 1.65 : 0.9,
-  bright: index % 9 === 0,
-}));
+import { useEffect, useRef, useState } from 'react';
+import { createRingRenderer } from './orbit-renderer';
 
 export default function Orbit({ motionEnabled }) {
-  const sceneRef = useRef(null);
-  const artRef = useRef(null);
   const canvasRef = useRef(null);
-  const pulse = useRef(-Infinity);
+  const motion = useRef(motionEnabled);
+  const syncLoop = useRef(null);
+  const pulseRequested = useRef(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const scene = sceneRef.current;
-    const art = artRef.current;
-    const canvas = canvasRef.current;
-    const context = canvas.getContext('2d');
-    if (!context) return;
+    motion.current = motionEnabled;
+    syncLoop.current?.();
+  }, [motionEnabled]);
 
-    const hero = scene.closest('.hero');
-    const pointer = { x: 0, y: 0 };
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const hero = canvas.closest('.hero');
+    const target = { x: 0, y: 0 };
+    let renderer;
+    let visible = false;
+    let sized = false;
+    let frame = 0;
+    let lastFrame = 0;
+    let phase = 0;
+    let pulseStart = null;
     let x = 0;
     let y = 0;
-    let width = 0;
-    let height = 0;
-    let phase = 0;
-    let lastTime = 0;
-    let frame = 0;
-    let visible = false;
 
-    function draw(time) {
-      const elapsed = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
-      lastTime = time;
-      phase += elapsed;
-      const smoothing = 1 - Math.exp(-elapsed * 8);
-      x += (pointer.x - x) * smoothing;
-      y += (pointer.y - y) * smoothing;
-
-      const age = (time - pulse.current) / 1000;
-      const burst = age >= 0 && age < 1.55 ? Math.sin((age / 1.55) * Math.PI) : 0;
-      const tilt = Math.sin(phase * 0.55) * 1.3 + x * 4;
-      const scale = 1 + burst * 0.026;
-      art.style.transform = 'translate3d(' + (x * 22) + 'px,' + (y * 16) + 'px,0) rotate(' + tilt + 'deg) scale(' + scale + ')';
-
-      context.clearRect(0, 0, width, height);
-      const diameter = Math.min(width, height);
-      const centerX = width / 2 + x * 26;
-      const centerY = height / 2 + y * 19;
-
-      context.save();
-      context.translate(centerX, centerY);
-      context.rotate((-29 + tilt) * Math.PI / 180);
-      context.lineWidth = 1;
-
-      for (let ring = 0; ring < 3; ring += 1) {
-        const radius = diameter * (0.44 + ring * 0.044 + burst * 0.025);
-        const angle = phase * (ring % 2 === 0 ? 0.16 : -0.12) + ring * 2.15;
-        context.beginPath();
-        context.ellipse(0, 0, radius, radius * 0.62, 0, angle, angle + Math.PI * 1.31);
-        context.strokeStyle = ring === 0 ? 'rgba(193, 172, 255, 0.22)' : 'rgba(182, 160, 239, 0.14)';
-        context.stroke();
-      }
-
-      for (const particle of particles) {
-        const angle = particle.angle + phase * particle.speed;
-        const radius = diameter * (particle.radius + burst * 0.07);
-        const dotX = Math.cos(angle) * radius;
-        const dotY = Math.sin(angle) * radius * 0.76;
-        const opacity = 0.16 + (Math.sin(angle * 3 + phase) + 1) * 0.19 + burst * 0.34;
-        context.fillStyle = particle.bright ? 'rgba(221, 255, 88,' + opacity + ')' : 'rgba(205, 193, 255,' + opacity + ')';
-        context.beginPath();
-        context.arc(dotX, dotY, particle.size + burst * 0.75, 0, fullTurn);
-        context.fill();
-      }
-
-      if (burst > 0) {
-        const radius = diameter * (0.24 + age * 0.235);
-        context.beginPath();
-        context.ellipse(0, 0, radius, radius * 0.66, 0, 0, fullTurn);
-        context.strokeStyle = 'rgba(228, 255, 120,' + burst * 0.8 + ')';
-        context.lineWidth = 1 + burst * 1.6;
-        context.stroke();
-      }
-
-      context.restore();
+    function draw() {
+      renderer.draw(phase, x, y, pulseStart === null ? -1 : phase - pulseStart);
     }
 
     function tick(time) {
-      draw(time);
+      const step = lastFrame ? Math.min((time - lastFrame) / 1000, 0.12) : 0;
+      lastFrame = time;
+      phase += step;
+      if (pulseRequested.current) {
+        pulseStart = phase;
+        pulseRequested.current = false;
+      }
+      const ease = 1 - Math.exp(-step * 5.7);
+      x += (target.x - x) * ease;
+      y += (target.y - y) * ease;
+      draw();
       frame = requestAnimationFrame(tick);
     }
 
-    function syncLoop() {
+    function sync() {
       cancelAnimationFrame(frame);
-      lastTime = 0;
-      if (motionEnabled && visible && !document.hidden) frame = requestAnimationFrame(tick);
+      lastFrame = 0;
+      if (renderer && sized && motion.current && visible && !document.hidden) {
+        frame = requestAnimationFrame(tick);
+      }
     }
+    syncLoop.current = sync;
 
     function resize() {
-      const bounds = canvas.getBoundingClientRect();
-      width = bounds.width;
-      height = bounds.height;
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * pixelRatio);
-      canvas.height = Math.round(height * pixelRatio);
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      if (width > 0 && height > 0) draw(performance.now());
+      if (!renderer) return;
+      sized = renderer.resize();
+      if (sized) draw();
+      setReady(sized);
+      sync();
+    }
+
+    function initialize() {
+      renderer = createRingRenderer(canvas);
+      resize();
+    }
+
+    function handleLoss(event) {
+      event.preventDefault();
+      renderer?.destroy();
+      renderer = null;
+      sized = false;
+      setReady(false);
+      sync();
     }
 
     function move(event) {
-      if (event.pointerType === 'touch') return;
+      if (!motion.current || event.pointerType === 'touch') return;
       const bounds = hero.getBoundingClientRect();
-      pointer.x = (event.clientX - bounds.left) / bounds.width * 2 - 1;
-      pointer.y = (event.clientY - bounds.top) / bounds.height * 2 - 1;
+      target.x = 2 * (event.clientX - bounds.left) / bounds.width - 1;
+      target.y = 1 - 2 * (event.clientY - bounds.top) / bounds.height;
     }
 
     function reset() {
-      pointer.x = 0;
-      pointer.y = 0;
+      target.x = 0;
+      target.y = 0;
     }
 
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      syncLoop();
+      sync();
     });
+    visibility.observe(canvas);
     const size = new ResizeObserver(resize);
-    visibility.observe(scene);
     size.observe(canvas);
-    if (motionEnabled) {
-      hero.addEventListener('pointermove', move, { passive: true });
-      hero.addEventListener('pointerleave', reset);
-    } else {
-      pulse.current = -Infinity;
-    }
-    document.addEventListener('visibilitychange', syncLoop);
+    canvas.addEventListener('webglcontextlost', handleLoss);
+    canvas.addEventListener('webglcontextrestored', initialize);
+    hero.addEventListener('pointermove', move, { passive: true });
+    hero.addEventListener('pointerleave', reset);
+    document.addEventListener('visibilitychange', sync);
+    initialize();
 
     return () => {
       cancelAnimationFrame(frame);
+      renderer?.destroy();
+      syncLoop.current = null;
       visibility.disconnect();
       size.disconnect();
+      canvas.removeEventListener('webglcontextlost', handleLoss);
+      canvas.removeEventListener('webglcontextrestored', initialize);
       hero.removeEventListener('pointermove', move);
       hero.removeEventListener('pointerleave', reset);
-      document.removeEventListener('visibilitychange', syncLoop);
+      document.removeEventListener('visibilitychange', sync);
     };
-  }, [motionEnabled]);
+  }, []);
 
   return (
-    <div className="orbit-scene" ref={sceneRef}>
-      <div className="orbit-stage" aria-hidden="true">
-        <div className="orbit-grid" />
-        <div className="orbit-art" ref={artRef}>
+    <div className="orbit-scene">
+      <div className="orbit-stage" data-renderer={ready ? 'webgl' : 'still'} aria-hidden="true">
+        <div className="orbit-art">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/orbit-hero.webp" alt="" width="1254" height="1254" fetchPriority="high" />
+          <img src="/orbit-hero.webp" alt="" width="865" height="746" fetchPriority="high" />
         </div>
-        <canvas className="orbit-particles" ref={canvasRef} />
-        <span className="orbit-cross orbit-cross-top" />
-        <span className="orbit-cross orbit-cross-bottom" />
+        <canvas className="orbit-canvas" ref={canvasRef} />
       </div>
-      <button
-        className="pulse-button"
-        type="button"
-        aria-label="リングにパルスを送る"
-        disabled={!motionEnabled}
-        onClick={() => { pulse.current = performance.now(); }}
-      >
-        <span aria-hidden="true" className="pulse-icon" /> Pulse
-      </button>
+      {ready && (
+        <button
+          className="pulse-button"
+          type="button"
+          aria-label="リングにパルスを送る"
+          disabled={!motionEnabled}
+          onClick={() => { pulseRequested.current = true; }}
+        >
+          <span aria-hidden="true" className="pulse-icon" /> Pulse
+        </button>
+      )}
     </div>
   );
 }
