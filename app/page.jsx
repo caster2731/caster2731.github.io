@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Orbit from './orbit';
-import ProjectArt from './project-art';
 
 const projects = [
   {
@@ -62,14 +60,14 @@ const projects = [
   },
 ];
 
-const heroLetters = ['C', 'A', 'S', 'T', 'E', 'R', '.'];
 const github = 'https://github.com/caster2731';
+const radio = projects[0].links[0][1];
+const ticker = '★ AI RADIO ★ AUTOMATION ★ DASHBOARDS ★ 3D TOOLS ★';
 
 export default function Home() {
   const [activeProject, setActiveProject] = useState(null);
   const [motionOverride, setMotionOverride] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const workRef = useRef(null);
   const motionEnabled = motionOverride ?? !reducedMotion;
 
   useEffect(() => {
@@ -80,121 +78,109 @@ export default function Home() {
     return () => preference.removeEventListener('change', syncPreference);
   }, []);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) entry.target.classList.add('has-entered');
-        entry.target.classList.toggle('is-in-view', entry.isIntersecting);
-      }
-    }, { threshold: 0.12 });
-
-    for (const card of workRef.current.querySelectorAll('.project-card')) observer.observe(card);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div className="site" id="top" data-motion={motionOverride === null ? 'auto' : motionEnabled ? 'on' : 'off'}>
-      <header className="site-header">
-        <div className="shell nav">
-          <Brand />
-          <nav aria-label="メインナビゲーション">
-            <a href="#work">Work</a>
-            <a href={github} target="_blank" rel="noopener noreferrer">
-              GitHub <span aria-hidden="true">↗</span>
-            </a>
-          </nav>
+    <div className="homepage" id="top" data-motion={motionOverride === null ? 'auto' : motionEnabled ? 'on' : 'off'}>
+      <a className="skip-link" href="#work">制作物まで移動</a>
+      <header className="masthead">
+        <div className="masthead-bar"><span>◆ caster2731.github.io</span><span>PERSONAL HOMEPAGE</span></div>
+        <div className="banner">
+          <p lang="en">WELCOME TO</p>
+          <h1 lang="en">Caster’s Home Page</h1>
+          <span>ラジオとツールの個人サイト</span>
+        </div>
+        <nav className="top-nav" aria-label="メインナビゲーション" lang="en">
+          <a href="#top">Home</a>
+          <a href="#work">Projects</a>
+          <a href={radio} target="_blank" rel="noopener noreferrer">Kenmo FM ↗</a>
+          <a href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+        <div className="ticker-row">
+          <div className="ticker" lang="en" role="img" aria-label={ticker}>
+            <div className="ticker-track" aria-hidden="true">
+              <span>{ticker}</span><span>{ticker}</span>
+            </div>
+          </div>
           <button
-            className="motion-toggle"
+            className="raised motion-toggle"
             type="button"
             aria-label="アニメーション"
             aria-pressed={motionEnabled}
             onClick={() => setMotionOverride(!motionEnabled)}
+            lang="en"
           >
-            <span className="motion-indicator" aria-hidden="true"><i /><i /><i /></span>
-            <span>Motion <span className="motion-state">{motionEnabled ? 'on' : 'off'}</span></span>
+            Motion {motionEnabled ? 'ON' : 'OFF'}
           </button>
         </div>
       </header>
 
-      <main>
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-inner shell">
-            <Orbit motionEnabled={motionEnabled} />
-            <div className="hero-copy">
-              <p className="eyebrow hero-kicker"><span className="signal-dot" aria-hidden="true" /> Developer portfolio</p>
-              <h1 className="wordmark" id="hero-title" aria-label="Caster">
-                {heroLetters.map((letter, index) => (
-                  <span aria-hidden="true" key={letter} style={{ '--letter-delay': (index * 55) + 'ms' }}>
-                    {letter}
-                  </span>
+      <div className="page-columns">
+        <aside className="sidebar" aria-label="サイドバー">
+          <section className="frame">
+            <h2 className="window-title" lang="en">Site map</h2>
+            <ul className="site-map">
+              <li><a href="#top">ホーム</a></li>
+              <li><a href="#work">制作物一覧</a></li>
+              <li><a href={radio} target="_blank" rel="noopener noreferrer">ケンモFM ↗</a></li>
+              <li><a href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+            </ul>
+          </section>
+
+          <section className="frame radio-box" aria-labelledby="radio-title">
+            <h2 className="window-title" id="radio-title" lang="en">Kenmo FM</h2>
+            <div className="radio-body">
+              <div className="radio-display" aria-hidden="true">
+                <span>KENMO.FM</span>
+                <div className="equalizer">
+                  {[5, 10, 7, 16, 20, 9, 12, 18, 8, 4].map((size, index) => (
+                    <i key={index} style={{ '--bar-height': size + 'px', '--delay': (index * -73) + 'ms' }} />
+                  ))}
+                </div>
+              </div>
+              <a className="raised radio-link" href={radio} target="_blank" rel="noopener noreferrer">公式サイトを開く ↗</a>
+            </div>
+          </section>
+
+        </aside>
+
+        <main className="frame project-window" id="work" aria-labelledby="work-title">
+          <h2 className="window-title" id="work-title" lang="en"><span aria-hidden="true">▣</span> Project directory</h2>
+          <div className="project-body">
+            <div className="intro">
+              <p>ようこそ、Casterのホームページへ！</p>
+              <p>ラジオ、ログ分析、3Dエクスプローラーなどの個人制作物を公開しています。</p>
+            </div>
+            <table className="project-table">
+              <thead>
+                <tr><th scope="col">プロジェクト</th><th scope="col">内容</th></tr>
+              </thead>
+              <tbody>
+                {projects.map((project) => (
+                  <tr key={project.id}>
+                    <th scope="row">
+                      <button className="project-button" type="button" aria-haspopup="dialog" onClick={() => setActiveProject(project)}>
+                        <span className={'file-icon file-' + project.id} aria-hidden="true">▦</span>
+                        <span>{project.title}</span>
+                      </button>
+                      <span className="project-type">{project.short}</span>
+                    </th>
+                    <td><span>{project.details[0]}</span><small>{project.meta}</small></td>
+                  </tr>
                 ))}
-              </h1>
-              <p className="hero-line" lang="en">AI radio, automation,<br />and tools for exploring data.</p>
-              <a className="hero-cta" href="#work">Explore projects <span aria-hidden="true">↓</span></a>
-            </div>
+              </tbody>
+            </table>
+            <p className="directory-status"><span>{projects.length} 件のプロジェクト</span><a href="#top">ページの先頭 ↑</a></p>
           </div>
-          <div className="shell hero-foot">
-            <a className="scroll-cue" href="#work"><span aria-hidden="true" /> Scroll to explore</a>
-            <span>Portfolio / 2026</span>
-          </div>
-        </section>
+        </main>
+      </div>
 
-        <section className="work shell" id="work" aria-labelledby="work-title" ref={workRef}>
-          <div className="section-head">
-            <div>
-              <p className="eyebrow work-kicker">Selected work</p>
-              <h2 id="work-title">Projects<span className="lime">.</span></h2>
-            </div>
-            <p className="project-count">{String(projects.length).padStart(2, '0')} projects</p>
-          </div>
-
-          <div className="project-grid">
-            {projects.map((project, index) => (
-              <button
-                className={'project-card project-' + project.id}
-                key={project.id}
-                type="button"
-                aria-haspopup="dialog"
-                aria-labelledby={'title-' + project.id}
-                onClick={() => setActiveProject(project)}
-                style={{ '--card-delay': ((index % 3) * 90) + 'ms' }}
-              >
-                <span className="card-visual">
-                  <span className="card-category"><span aria-hidden="true" />{project.short}</span>
-                  <ProjectArt id={project.id} />
-                </span>
-                <span className="card-copy">
-                  <span>
-                    <span className="card-title" id={'title-' + project.id}>{project.title}</span>
-                    <span className="card-meta">{project.meta}</span>
-                  </span>
-                  <span className="card-arrow" aria-hidden="true">↗</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer shell">
-        <Brand />
+      <footer className="site-footer">
+        <div className="footer-rule" aria-hidden="true" />
         <span>© 2026 Caster</span>
-        <a className="back-to-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+        <span className="footer-badges" aria-label="HTML、CSS、JavaScript"><b>HTML</b><b>CSS</b><b>JS</b></span>
       </footer>
 
-      {activeProject && (
-        <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
-      )}
+      {activeProject && <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />}
     </div>
-  );
-}
-
-function Brand() {
-  return (
-    <a className="brand" href="#top" aria-label="Caster ホーム">
-      <span className="brand-mark" aria-hidden="true">C</span>
-      <span>CASTER<span className="lime">.</span></span>
-    </a>
   );
 }
 
@@ -212,7 +198,7 @@ function ProjectModal({ project, onClose }) {
   return (
     <dialog
       ref={dialogRef}
-      className={'modal project-' + project.id}
+      className="frame modal"
       aria-labelledby="modal-title"
       onClose={(event) => {
         if (!event.currentTarget.open) onClose();
@@ -222,92 +208,34 @@ function ProjectModal({ project, onClose }) {
       }}
     >
       <div className="modal-panel">
-        <button
-          className="modal-close"
-          type="button"
-          autoFocus
-          onClick={() => dialogRef.current.close()}
-          aria-label="プロジェクトの詳細を閉じる"
-        >
-          <span aria-hidden="true">×</span>
-        </button>
-        <div className="modal-visual" aria-hidden="true"><ProjectArt id={project.id} /></div>
-        <p className="eyebrow modal-category">{project.short}</p>
-        <h2 id="modal-title">{project.title}</h2>
-        <div className="detail-copy">
-          <div className="detail-block" lang="ja">
-            <span>JP</span>
-            {project.details.map((line) => <p key={line}>{line}</p>)}
-          </div>
-          <div className="detail-block" lang="en">
-            <span>EN</span>
-            {project.detailsEn.map((line) => <p key={line}>{line}</p>)}
-          </div>
+        <div className="window-title modal-titlebar">
+          <h2 id="modal-title">{project.title}</h2>
+          <button className="raised modal-close" type="button" autoFocus onClick={() => dialogRef.current.close()} aria-label="プロジェクトの詳細を閉じる">
+            <span aria-hidden="true">×</span>
+          </button>
         </div>
-        <div className="tag-row">
-          {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
-        </div>
-        {project.links.length > 0 && (
-          <div className="link-row">
-            {project.links.map(([label, href]) => (
-              <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-                <LinkIcon label={label} />
-                <span>{label}</span>
-              </a>
-            ))}
+        <div className="modal-copy">
+          <p className="modal-category">{project.short}</p>
+          <div className="detail-copy">
+            <div className="detail-block" lang="ja">
+              <b>日本語</b>
+              {project.details.map((line) => <p key={line}>{line}</p>)}
+            </div>
+            <div className="detail-block" lang="en">
+              <b>English</b>
+              {project.detailsEn.map((line) => <p key={line}>{line}</p>)}
+            </div>
           </div>
-        )}
+          <p className="tag-row">{project.tags.join(' / ')}</p>
+          {project.links.length > 0 && (
+            <div className="link-row">
+              {project.links.map(([label, href]) => (
+                <a className="raised" key={href} href={href} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </dialog>
-  );
-}
-
-function LinkIcon({ label }) {
-  const icons = {
-    Official: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M4 12h16" />
-        <path d="M12 4c2 2.2 3 4.8 3 8s-1 5.8-3 8" />
-        <path d="M12 4c-2 2.2-3 4.8-3 8s1 5.8 3 8" />
-      </>
-    ),
-    YouTube: (
-      <>
-        <path d="M21 9.1a3 3 0 0 0-2.1-2.1C17 6.5 12 6.5 12 6.5s-5 0-6.9.5A3 3 0 0 0 3 9.1 31 31 0 0 0 2.6 12 31 31 0 0 0 3 14.9a3 3 0 0 0 2.1 2.1c1.9.5 6.9.5 6.9.5s5 0 6.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-2.9 31 31 0 0 0-.4-2.9Z" />
-        <path d="m10.4 9.8 4.2 2.2-4.2 2.2V9.8Z" />
-      </>
-    ),
-    Apple: (
-      <>
-        <path d="M16.5 13.3c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.7-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7c-1.3 0-2.6.8-3.3 2-1.4 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.5 2.1s1.4-.7 2.6-.7 1.6.7 2.6.7 1.8-1 2.5-2a8.7 8.7 0 0 0 1.1-2.3 3.7 3.7 0 0 1-2.2-3.2Z" />
-        <path d="M14.6 6.8c.6-.7 1-1.7.9-2.7-.9.1-1.9.6-2.5 1.3-.6.7-1 1.7-.9 2.6 1 0 1.9-.5 2.5-1.2Z" />
-      </>
-    ),
-    Spotify: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M8.1 10.1c2.7-.8 6-.5 8.1.8" />
-        <path d="M8.7 13c2.1-.6 4.7-.4 6.4.6" />
-        <path d="M9.3 15.6c1.5-.4 3.4-.3 4.7.5" />
-      </>
-    ),
-    GitHub: (
-      <>
-        <path d="M12 2.8a9.2 9.2 0 0 0-2.9 17.9c.5.1.7-.2.7-.5v-1.7c-2.9.6-3.5-1.2-3.5-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 0 1.6 1.1 1.6 1.1.9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.7-1.3-2.3-.3-4.7-1.2-4.7-5.1 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 3 1.1a10.4 10.4 0 0 1 5.4 0c2.1-1.4 3-1.1 3-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.4 4.8-4.7 5.1.4.3.8 1 .8 2v2.3c0 .3.2.6.8.5A9.2 9.2 0 0 0 12 2.8Z" />
-      </>
-    ),
-    Live: (
-      <>
-        <path d="M7 4.5h10a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 17V7A2.5 2.5 0 0 1 7 4.5Z" />
-        <path d="m10.5 8.8 5.1 3.2-5.1 3.2V8.8Z" />
-      </>
-    ),
-  };
-
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      {icons[label] ?? icons.Official}
-    </svg>
   );
 }

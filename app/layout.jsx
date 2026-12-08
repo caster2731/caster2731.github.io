@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: "Caster's Portfolio",
-  description: 'Portfolio of Caster - AI radio, automation, and dashboards.',
+  title: "Caster's Home Page",
+  description: 'Casterの個人ホームページ。AIラジオ、自動化ツール、ダッシュボードなどの制作物を公開しています。',
 };
 
 export default function RootLayout({ children }) {
